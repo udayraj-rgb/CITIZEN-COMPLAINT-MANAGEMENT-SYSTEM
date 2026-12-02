@@ -16,33 +16,36 @@ The Citizen Complaint Management System addresses these challenges by providing 
 
 ##  Project Overview
 
-The Citizen Complaint Management System (CCMS) is a backend application developed using **Java 25**, **Spring Boot 3.5.x**, and **MongoDB 8.3**. The system provides a centralized platform for citizens to register complaints related to public services such as water supply, electricity, road maintenance, garbage collection, and street lighting.
-Government departments and officers can manage complaints, assign responsibilities, update complaint status, and monitor complaint resolution through REST APIs tested using Postman.
+The Citizen Complaint Management System (CCMS) is a full-stack web application featuring a **Java 25 / Spring Boot 3.5.x / MongoDB 8.3** backend and a **React + TypeScript + Tailwind CSS** frontend (`frontend/`). The system provides a centralized platform for citizens to register and track complaints related to public services such as water supply, electricity, road maintenance, garbage collection, and public parks/sanitation.
+Government departments and officers can manage complaints, assign responsibilities, update complaint status, view complaint lifecycle history, and monitor department-wise resolution metrics through an interactive dashboard.
 
 ---
 
 ## Technology Stack
 
-| Component            | Technology             |
-| -------------------- | ---------------------- |
-| Programming Language | Java 25                |
-| Framework            | Spring Boot 3.5.x      |
-| Database             | MongoDB 8.3            |
-| Build Tool           | Maven                  |
-| IDE                  | IntelliJ IDEA 2026.1.2 |
-| API Testing          | Postman                |
-| Database Tool        | MongoDB Compass        |
-| Server Port          | 8081                   |
+| Component            | Technology                         |
+| -------------------- | ---------------------------------- |
+| Frontend Framework   | React 19 + TypeScript (Vite)       |
+| Frontend Styling     | Tailwind CSS v4 + Lucide Icons     |
+| Backend Language     | Java 25                            |
+| Backend Framework    | Spring Boot 3.5.x                  |
+| Database             | MongoDB 8.3                        |
+| Build Tools          | Maven (Backend) / Vite & npm (UI)  |
+| IDE                  | IntelliJ IDEA 2026.1.2             |
+| API Testing          | Postman                            |
+| Database Tool        | MongoDB Compass                    |
+| Backend Port         | 8081                               |
+| Frontend Port        | 5173                               |
 
 ---
 
 ##  System Architecture
 
 ```text
-Postman Client
-      │
+React Web Frontend (:5173) / Postman Client
+      │  (/api proxied to :8081)
       ▼
-Controller Layer
+Controller Layer (:8081)
       │
       ▼
 Service Layer
@@ -51,11 +54,12 @@ Service Layer
 Repository Layer
       │
       ▼
-MongoDB Database
+MongoDB Database (:27017)
 ```
 
 ### Architecture Flow
 
+* React Frontend provides the Citizen Portal, Command Center Dashboard, Complaints Registry, and Entity CRUD views (with automatic Demo Sandbox fallback if `:8081` is offline).
 * Controller Layer handles HTTP requests and responses.
 * Service Layer contains business logic.
 * Repository Layer performs MongoDB operations.
@@ -66,45 +70,65 @@ MongoDB Database
 ##  Project Structure
 
 ```text
-src/main/java
-└── com
-    └── cms
-        ├── CitizenComplaintApplication.java
-        │
-        ├── config
-        │
-        ├── controller
-        │   ├── AuthController.java
-        │   ├── CitizenController.java
-        │   ├── ComplaintController.java
-        │   ├── DepartmentController.java
-        │   ├── DashboardController.java
-        │   └── OfficerController.java
-        │
-        ├── dto
-        │
-        ├── exception
-        │
-        ├── model
-        │   ├── Citizen.java
-        │   ├── Complaint.java
-        │   ├── ComplaintHistory.java
-        │   ├── Department.java
-        │   └── Officer.java
-        │
-        ├── repository
-        │   ├── CitizenRepository.java
-        │   ├── ComplaintHistoryRepository.java
-        │   ├── ComplaintRepository.java
-        │   ├── DepartmentRepository.java
-        │   └── OfficerRepository.java
-        │
-        └── service
-            ├── CitizenService.java
-            ├── ComplaintService.java
-            ├── DepartmentService.java
-            ├── DashboardService.java
-            └── OfficerService.java
+CITIZEN-COMPLAINT-MANAGEMENT-SYSTEM/
+├── start-ccms.bat                # 1-click Windows launcher for frontend + browser
+├── pom.xml                       # Spring Boot Maven configuration
+├── README.md
+├── CCMS PROJECT REPORT.pdf
+│
+├── frontend/                     # React + TypeScript + Tailwind CSS UI
+│   ├── package.json
+│   ├── vite.config.ts            # Proxies /api -> http://localhost:8081
+│   └── src/
+│       ├── App.tsx
+│       ├── api/
+│       │   ├── ccmsClient.ts     # REST API client + Demo Sandbox fallback
+│       │   └── mockData.ts
+│       ├── components/
+│       │   ├── AuthModal.tsx
+│       │   ├── CitizenPortalView.tsx
+│       │   ├── ComplaintDetailDrawer.tsx
+│       │   ├── ComplaintModal.tsx
+│       │   ├── ComplaintsView.tsx
+│       │   ├── DashboardView.tsx
+│       │   ├── EntitiesViews.tsx
+│       │   ├── SettingsModal.tsx
+│       │   └── StatusBadge.tsx
+│       ├── types/ccms.ts
+│       └── utils/helpers.ts
+│
+└── src/main/java                 # Spring Boot backend structure
+    └── com
+        └── cms
+            ├── CitizenComplaintApplication.java
+            ├── config
+            ├── controller
+            │   ├── AuthController.java
+            │   ├── CitizenController.java
+            │   ├── ComplaintController.java
+            │   ├── DepartmentController.java
+            │   ├── DashboardController.java
+            │   └── OfficerController.java
+            ├── dto
+            ├── exception
+            ├── model
+            │   ├── Citizen.java
+            │   ├── Complaint.java
+            │   ├── ComplaintHistory.java
+            │   ├── Department.java
+            │   └── Officer.java
+            ├── repository
+            │   ├── CitizenRepository.java
+            │   ├── ComplaintHistoryRepository.java
+            │   ├── ComplaintRepository.java
+            │   ├── DepartmentRepository.java
+            │   └── OfficerRepository.java
+            └── service
+                ├── CitizenService.java
+                ├── ComplaintService.java
+                ├── DepartmentService.java
+                ├── DashboardService.java
+                └── OfficerService.java
 ```
 
 ## Database Design
@@ -190,6 +214,13 @@ spring.data.mongodb.uri=mongodb://localhost:27017/citizen_complaint_db
 
 ##  REST API Endpoints
 
+### Authentication APIs
+
+| Method | Endpoint           |
+| ------ | ------------------ |
+| POST   | /api/auth/register |
+| POST   | /api/auth/login    |
+
 ### Citizen APIs
 
 | Method | Endpoint           |
@@ -232,6 +263,7 @@ spring.data.mongodb.uri=mongodb://localhost:27017/citizen_complaint_db
 | GET    | /api/complaints/status/{status}           |
 | GET    | /api/complaints/citizen/{citizenId}       |
 | GET    | /api/complaints/department/{departmentId} |
+| GET    | /api/complaints/{id}/history              |
 
 ### Dashboard APIs
 
@@ -306,6 +338,12 @@ A React + TypeScript + Tailwind CSS frontend is attached in the `frontend/` dire
 * **Automatic Demo Sandbox Fallback**: If the Spring Boot server on `:8081` is offline, the UI automatically runs in a pre-seeded local browser sandbox (and lets you switch back to Live mode anytime via **API Settings**).
 
 ### Running the Frontend
+
+**Option 1: 1-Click Launcher (Windows)**
+
+Double-click [`start-ccms.bat`](./start-ccms.bat) in the repository root. It automatically installs dependencies (if needed), starts the Vite server on port `5173`, and opens the portal in your browser.
+
+**Option 2: Terminal**
 
 ```bash
 cd frontend
