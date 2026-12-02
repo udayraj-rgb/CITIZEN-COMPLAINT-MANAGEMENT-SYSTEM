@@ -293,6 +293,34 @@ http://localhost:8081
 
 ---
 
+## Frontend Web Application (`frontend/`)
+
+A React + TypeScript + Tailwind CSS frontend is attached in the `frontend/` directory and integrates with all CCMS REST endpoints on `http://localhost:8081` via Vite's `/api` proxy (avoiding CORS issues during local development).
+
+### Features
+* **Command Center Dashboard**: Live KPI cards (`/api/dashboard/total-complaints`, `pending-complaints`, `assigned-complaints`, `resolved-complaints`), department-wise load chart (`/api/dashboard/department-wise-report`), and priority triage queue.
+* **Complaints Registry & Lifecycle Drawer**: Search, filter by status/department/citizen, register/edit/delete complaints, assign officers (`PUT /api/complaints/{id}/assign/{officerId}`), transition status (`PUT /api/complaints/{id}/status/{status}`), and inspect timestamped lifecycle timelines (`GET /api/complaints/{id}/history`).
+* **Citizen Self-Service Portal**: Allows citizens to register or pick an existing profile, lodge a grievance, and track complaint status by ID.
+* **Department, Officer & Citizen Management**: Full CRUD interfaces for `/api/departments`, `/api/officers`, and `/api/citizens`.
+* **Authentication Modal**: Connects to `/api/auth/register` and `/api/auth/login`.
+* **Automatic Demo Sandbox Fallback**: If the Spring Boot server on `:8081` is offline, the UI automatically runs in a pre-seeded local browser sandbox (and lets you switch back to Live mode anytime via **API Settings**).
+
+### Running the Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend starts on:
+
+```text
+http://localhost:5173
+```
+
+---
+
 ##  API Testing
 
 All APIs are tested using Postman.
